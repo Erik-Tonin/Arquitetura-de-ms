@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Challenge - Arquitetura de Microsserviços</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0f172a; color: #f8fafc; }
+        .k8s-box { background: rgba(50, 108, 229, 0.05); border: 2px solid #326ce5; border-radius: 24px; position: relative; }
+        .service-card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; transition: all 0.3s ease; position: relative; overflow: hidden; }
+        .service-card:hover { transform: translateY(-5px); border-color: #326ce5; box-shadow: 0 10px 20px -5px rgba(50, 108, 229, 0.4); }
+        .hpa-badge { position: absolute; top: 0; right: 0; background: #6366f1; color: white; padding: 2px 8px; font-size: 10px; font-weight: bold; border-bottom-left-radius: 8px; }
+        .auth-label { font-size: 9px; font-weight: 800; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; }
+        .pulse-orange { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.4); animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(249, 115, 22, 0); } 100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); } }
+    </style>
+</head>
+<body class="p-6 md:p-12">
+    <div class="max-w-7xl mx-auto">
+        <header class="text-center mb-16">
+            <div class="inline-block px-4 py-1 bg-blue-500/10 border border-blue-500/20 rounded-full text-blue-400 text-sm font-bold mb-4 uppercase tracking-widest">Tech Challenge FIAP</div>
+            <h1 class="text-5xl font-extrabold text-white mb-4">Arquitetura de Microsserviços</h1>
+            <p class="text-slate-400 text-lg">Autenticação Customizada via JWT (Biblioteca Nativa) e Kubernetes</p>
+        </header>
+
+        <!-- CLUSTER KUBERNETES -->
+        <div class="k8s-box p-8 mb-12">
+            <div class="absolute -top-4 left-8 bg-blue-600 px-4 py-1 rounded-md text-sm font-bold flex items-center gap-2">
+                <i class="fa-solid fa-dharmachakra"></i> Cluster Kubernetes
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+                
+                <!-- ENTRADA -->
+                <div class="space-y-6 pt-10">
+                    <div class="text-xs font-bold text-slate-500 uppercase tracking-tighter mb-2">Tráfego Externo</div>
+                    <div class="service-card p-6 flex items-center gap-4">
+                        <i class="fa-solid fa-network-wired text-3xl text-blue-400"></i>
+                        <div>
+                            <h3 class="font-bold">Nginx Ingress</h3>
+                            <p class="text-[10px] text-slate-400 uppercase">Gateway de Entrada</p>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-slate-800/40 rounded-lg border border-slate-700/50">
+                        <h4 class="text-[10px] font-bold text-slate-500 mb-2 uppercase">Segurança</h4>
+                        <div class="flex items-center gap-2 text-xs text-emerald-400">
+                            <i class="fa-solid fa-certificate"></i>
+                            <span>JWT Authentication</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MICROSSERVIÇOS -->
+                <div class="lg:col-span-2 grid grid-cols-1 gap-4 pt-10">
+                    <div class="text-xs font-bold text-blue-400 uppercase tracking-tighter mb-2 text-center">Deployments (ASP.NET Core 8)</div>
+                    
+                    <!-- USER PROFILE - O EMISSOR -->
+                    <div class="service-card p-6 border-l-4 border-l-blue-500">
+                        <div class="hpa-badge">HPA ACTIVE</div>
+                        <div class="flex justify-between items-start">
+                            <div class="flex items-center gap-4">
+                                <i class="fa-brands fa-microsoft text-3xl text-blue-500"></i>
+                                <div>
+                                    <h3 class="font-bold text-lg">UserProfile.Api</h3>
+                                    <p class="text-xs text-slate-400">Gestão de Perfis & Auth Issuer</p>
+                                    <div class="mt-2 inline-block bg-blue-500/20 text-blue-300 auth-label">JWT Token Creator</div>
+                                </div>
+                            </div>
+                            <span class="text-[10px] text-slate-500">Replica x2</span>
+                        </div>
+                    </div>
+
+                    <!-- PAYMENT - O CONSUMIDOR ASSÍNCRONO -->
+                    <div class="service-card p-6 border-l-4 border-l-orange-500 pulse-orange">
+                        <div class="hpa-badge bg-orange-600">HPA ACTIVE</div>
+                        <div class="flex justify-between items-start">
+                            <div class="flex items-center gap-4">
+                                <i class="fa-brands fa-microsoft text-3xl text-orange-500"></i>
+                                <div>
+                                    <h3 class="font-bold text-lg">Payment.Api</h3>
+                                    <p class="text-xs text-slate-400">Faturamento & RabbitMQ</p>
+                                    <div class="mt-2 inline-block bg-emerald-500/20 text-emerald-300 auth-label">JWT Validator</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-700/50 flex items-center justify-between">
+                             <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-envelope text-orange-500 text-xs"></i>
+                                <span class="text-[10px] text-orange-400 font-bold uppercase">Async Events</span>
+                             </div>
+                             <i class="fa-solid fa-right-left text-slate-600 text-xs"></i>
+                        </div>
+                    </div>
+
+                    <!-- GAMES - O CONSUMIDOR -->
+                    <div class="service-card p-6 border-l-4 border-l-purple-500">
+                        <div class="hpa-badge bg-purple-600">HPA ACTIVE</div>
+                        <div class="flex justify-between items-start">
+                            <div class="flex items-center gap-4">
+                                <i class="fa-brands fa-microsoft text-3xl text-purple-500"></i>
+                                <div>
+                                    <h3 class="font-bold text-lg">Games.Api</h3>
+                                    <p class="text-xs text-slate-400">Catálogo de Jogos</p>
+                                    <div class="mt-2 inline-block bg-emerald-500/20 text-emerald-300 auth-label">JWT Validator</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- INFRAESTRUTURA -->
+                <div class="space-y-6 pt-10">
+                    <div class="text-xs font-bold text-slate-500 uppercase tracking-tighter mb-2 text-right">Infra Compartilhada</div>
+                    
+                    <div class="service-card p-4 flex items-center justify-end gap-3 bg-slate-800/30">
+                        <div class="text-right">
+                            <h3 class="font-bold text-xs">SQL Server</h3>
+                            <p class="text-[8px] text-slate-500 uppercase">Entity Framework</p>
+                        </div>
+                        <i class="fa-solid fa-database text-xl text-slate-500"></i>
+                    </div>
+
+                    <div class="service-card p-4 flex items-center justify-end gap-3 border-orange-500/30">
+                        <div class="text-right">
+                            <h3 class="font-bold text-xs text-orange-400">RabbitMQ</h3>
+                            <p class="text-[8px] text-slate-500 uppercase">Messaging</p>
+                        </div>
+                        <i class="fa-solid fa-envelope-open-text text-xl text-orange-500"></i>
+                    </div>
+
+                    <div class="service-card p-4 flex items-center justify-end gap-3 border-pink-500/30">
+                        <div class="text-right">
+                            <h3 class="font-bold text-xs text-pink-400">Prometheus</h3>
+                            <p class="text-[8px] text-slate-500 uppercase">Scraping APM</p>
+                        </div>
+                        <i class="fa-solid fa-magnifying-glass-chart text-xl text-pink-500"></i>
+                    </div>
+
+                    <div class="service-card p-4 flex items-center justify-end gap-3 border-yellow-500/30">
+                        <div class="text-right">
+                            <h3 class="font-bold text-xs text-yellow-500">Grafana</h3>
+                            <p class="text-[8px] text-slate-500 uppercase">Dashboards</p>
+                        </div>
+                        <i class="fa-solid fa-chart-area text-xl text-yellow-500"></i>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- REQUISITOS TÉCNICOS -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-slate-800/20 p-5 rounded-lg border border-slate-700/50">
+                <i class="fa-solid fa-box text-blue-500 mb-3"></i>
+                <h5 class="font-bold text-sm mb-1 text-white">Docker Otimizado</h5>
+                <p class="text-[10px] text-slate-400">Imagens seguras baseadas em Alpine (.NET 8 SDK/Runtime).</p>
+            </div>
+            <div class="bg-slate-800/20 p-5 rounded-lg border border-slate-700/50">
+                <i class="fa-solid fa-lock text-emerald-500 mb-3"></i>
+                <h5 class="font-bold text-sm mb-1 text-white">Custom Auth</h5>
+                <p class="text-[10px] text-slate-400">JWT nativo via bibliotecas C# integradas nos microsserviços.</p>
+            </div>
+            <div class="bg-slate-800/20 p-5 rounded-lg border border-slate-700/50">
+                <i class="fa-solid fa-up-long text-purple-500 mb-3"></i>
+                <h5 class="font-bold text-sm mb-1 text-white">Auto Scaling</h5>
+                <p class="text-[10px] text-slate-400">HPAs configurados em YAML para resposta rápida a picos.</p>
+            </div>
+            <div class="bg-slate-800/20 p-5 rounded-lg border border-slate-700/50">
+                <i class="fa-solid fa-bolt text-orange-500 mb-3"></i>
+                <h5 class="font-bold text-sm mb-1 text-white">RabbitMQ Async</h5>
+                <p class="text-[10px] text-slate-400">Eventos críticos do Payment desacoplados via mensageria.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
